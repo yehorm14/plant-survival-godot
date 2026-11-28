@@ -35,6 +35,9 @@ var _event_accum = 0.0
 var _rng := RandomNumberGenerator.new()
 var score = 0
 
+const FLOOD_RULES = preload("res://scripts/flood_rules.gd")
+const WATER_TILE := Vector2i(1, 0)
+
 const GAME_EVENTS = [
 	"volcano",
 	"flooding",
@@ -284,11 +287,7 @@ func _on_event_flooding():
 		var tw = get_tree().create_tween()
 		tw.tween_property(a, "position", target_pos, 0.6).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN)
 		tw.chain().tween_callback(func():
-			if _tile_has_plant(tile):
-				a.queue_free(); return
-			var info = gs.effective_tile_info(tile)
-			if info and info.Name == "Water":
-				_spread_water_from(tile, 1)
+			_impact_flood(tile)
 			a.queue_free()
 		)
 		await get_tree().create_timer(_rng.randf_range(0.02, 0.1)).timeout
@@ -304,27 +303,22 @@ func _tile_has_plant(tile: Vector2i) -> Plant:
 				return c
 	return null
 
-func _spread_water_from(start: Vector2i, steps: int):
-	var WATER = Vector2i(1, 0)
-	var dirs = [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1)]
-	var frontier = [start]
-	var seen = {start: true}
-	for d in range(steps):
-		var nxt = []
-		for p in frontier:
-			for dd in dirs:
-				var n = p + dd
-				if seen.has(n): continue
-				var plant = _tile_has_plant(n)
-				if plant: plant.queue_free()
-				var info = gs.effective_tile_info(n)
-				if info and info.Placeable and info.Name != "Water":
-					_active_layer.set_cell(n, 0, WATER, 0)
-					nxt.append(n)
-					seen[n] = true
-		frontier = nxt
-		if frontier.is_empty():
-			break
+func _impact_flood(tile: Vector2i) -> void:
+	var terrain := {}
+	var occupants := {}
+	for offset in [Vector2i.ZERO] + FLOOD_RULES.NEIGHBOURS:
+		var cell: Vector2i = tile + offset
+		terrain[cell] = gs.effective_tile_info(cell)
+		var plant := _tile_has_plant(cell)
+		if plant:
+			occupants[cell] = plant
+
+	for effect in FLOOD_RULES.impact(tile, terrain, occupants):
+		var affected_tile: Vector2i = effect.tile
+		if effect.remove_plant:
+			occupants[affected_tile].queue_free()
+		if effect.place_water:
+			_active_layer.set_cell(affected_tile, 0, WATER_TILE, 0)
 
 func _on_event_tornado() :
 	var vp = get_viewport().get_visible_rect().size
