@@ -51,25 +51,42 @@ func _run() -> void:
 	# Flooding: water on the ActiveLayer spreads onto plain background grass.
 	var start := Vector2i(10, 10)
 	_active.set_cell(start, 0, WATER, 0)
-	_loop._spread_water_from(start, 1)
+	_loop._impact_flood(start)
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 		_check(_active.get_cell_atlas_coords(start + d) == WATER, "background grass at %s floods" % [start + d])
 	_check(_active.get_cell_source_id(start + Vector2i(1, 1)) == -1, "diagonal tile is not flooded in one step")
 
-	# Blocked terrain: an ActiveLayer rock over background grass stays rock.
+	# A water impact removes neighbouring plants even where terrain cannot flood.
 	_clear(tw, th)
 	_active.set_cell(start, 0, WATER, 0)
-	_active.set_cell(start + Vector2i(1, 0), 0, ROCK, 0)
-	_loop._spread_water_from(start, 1)
-	_check(_active.get_cell_atlas_coords(start + Vector2i(1, 0)) == ROCK, "rock over grass is not flooded")
-	_check(_active.get_cell_atlas_coords(start + Vector2i(-1, 0)) == WATER, "open grass beside the rock still floods")
+	var rock := start + Vector2i.RIGHT
+	var grass := start + Vector2i.LEFT
+	var water := start + Vector2i.DOWN
+	_active.set_cell(rock, 0, ROCK, 0)
+	_bg.set_cell(water, 0, WATER, 0)
+	var rock_plant := _plant_at(rock)
+	var grass_plant := _plant_at(grass)
+	_loop._impact_flood(start)
+	_check(_active.get_cell_atlas_coords(rock) == ROCK, "rock over grass stays rock")
+	_check(_active.get_cell_atlas_coords(grass) == WATER, "grass under an empty overlay floods")
+	_check(_active.get_cell_source_id(water) == -1, "background water stays water without an overlay")
+	_check(rock_plant.is_queued_for_deletion(), "plant on rock is removed")
+	_check(grass_plant.is_queued_for_deletion(), "plant on grass is removed")
+
+	_clear(tw, th)
+	_active.set_cell(start, 0, WATER, 0)
+	var centre_plant := _plant_at(start)
+	_loop._impact_flood(start)
+	_check(not centre_plant.is_queued_for_deletion(), "plant at impact centre survives")
+	_check(_active.get_used_cells().size() == 1, "occupied water does not spread")
+	centre_plant.free()
 
 	# Map bounds: tiles outside the map (no cell on either layer) are not flooded.
 	_clear(tw, th)
 	var edge := Vector2i(0, 0)
 	_bg.erase_cell(Vector2i(-1, 0))
 	_active.set_cell(edge, 0, WATER, 0)
-	_loop._spread_water_from(edge, 1)
+	_loop._impact_flood(edge)
 	_check(_active.get_cell_source_id(Vector2i(-1, 0)) == -1, "no flooding outside the map")
 	_check(_active.get_cell_atlas_coords(Vector2i(1, 0)) == WATER, "in-map neighbour still floods")
 
@@ -112,3 +129,10 @@ func _clear(tw: int, th: int) -> void:
 	for y in th:
 		for x in tw:
 			_bg.set_cell(Vector2i(x, y), 0, GRASS, 0)
+
+
+func _plant_at(tile: Vector2i) -> Plant:
+	var plant: Plant = load("res://plants/bamboo.tscn").instantiate()
+	_scene.get_node("Plants").add_child(plant)
+	plant.global_position = _active.to_global(_active.map_to_local(tile))
+	return plant
