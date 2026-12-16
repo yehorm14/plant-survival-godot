@@ -2,6 +2,8 @@
 
 A 2D strategy game built in Godot 4.5: plant crops and defenders, then keep at least one alive for five minutes while weather events hit the map.
 
+**[Play in browser](https://yehorm14.github.io/plant-survival-godot/)** (Web build, deployed from `main` by GitHub Actions).
+
 ![Gameplay with a plant info panel during a tornado event](docs/images/gameplay.png)
 
 ## Why it is useful
@@ -59,7 +61,7 @@ cd build/web && python3 -m http.server 8000
 
 `.github/workflows/pages.yml` builds the Web export on every push and pull request, and deploys it from `main` (push, or **Actions > Build and deploy web export > Run workflow** on `main`). Pull requests only build.
 
-One-time setup, needs repository admin: **Settings > Pages > Build and deployment > Source: GitHub Actions**. Without it the deploy job fails with `Failed to create deployment (status: 404)` even though the build passes. Once the first deploy succeeds, the game is served at the URL shown on the deploy job and on the repository's Pages settings page (expected: `https://yehorm14.github.io/plant-survival-godot/`).
+The repository's Pages source is set to **GitHub Actions** (Settings > Pages > Build and deployment). If it is ever switched back to "Deploy from a branch", the deploy job fails with `Failed to create deployment (status: 404)` even though the build passes. The game is served at https://yehorm14.github.io/plant-survival-godot/.
 
 ## CI security
 
