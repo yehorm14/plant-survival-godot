@@ -19,4 +19,4 @@ animations = [{
 sprite_frames = SubResource("SpriteFrames_p4xtv")
 script = ExtResource("3_p4xtv")
 item_description = "Health = 150, Water Usage = 100
-Shields plants around it"
+Blocks wind gusts: damage it absorbs does not reach plants behind it."
