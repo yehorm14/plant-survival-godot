@@ -81,7 +81,13 @@ func _on_drink_tick() -> void:
 	nearby_water_perc = _scan_nearby_water_count()
 	on_drink_water()
 	
-	var perc = float(nearby_water_perc) / float(water_usage)
+	_heal_from_water(float(nearby_water_perc) / float(water_usage))
+
+# Healing is the same for every plant: on each drink tick with at least 100%
+# water nearby, a plant heals 0.3 hp per 100% of water (so 0.3 hp at 100%,
+# 0.6 hp at 200%), up to its starting health. There is no per-species
+# regeneration stat (issue #15).
+func _heal_from_water(perc: float) -> void:
 	if perc >= 1.0:
 		# health is an int, so keep the fractional part until it adds up
 		_heal_fraction += perc * 0.3
