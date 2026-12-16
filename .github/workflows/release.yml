@@ -5,9 +5,17 @@ on:
   push:
     tags: ["v*"]
 
+# Every job gets a read-only token unless it asks for more.
+permissions:
+  contents: read
+
 env:
   GODOT_VERSION: "4.5-stable"
   GODOT_TEMPLATE_DIR: "4.5.stable"
+  # SHA-512 of the Godot downloads, from the release's SHA512-SUMS.txt.
+  # Update together with GODOT_VERSION.
+  GODOT_ZIP_SHA512: "b5bd5d8a4dd3f44de1d123361beabaafa4825dd05b5e20fd2bfa540f32594f81d82e7c4e86fae420f4faee77d9def573b570f8b156e9c84a4dc2d5123d09e852"
+  GODOT_TEMPLATES_SHA512: "1643140ac56ba8e6d18be34eb27788ec6a216e4a3f45dbcc3e01caf2b28ae9c8229832061e30200e296a1be46cec61e2b54c6d9df190b921ea1d0ad5f3f25ed1"
 
 jobs:
   build:
@@ -15,13 +23,17 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Install Godot and export templates
         run: |
           base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
           curl -fsSL -o godot.zip "${base}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          echo "${GODOT_ZIP_SHA512}  godot.zip" | sha512sum -c -
           curl -fsSL -o templates.tpz "${base}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          echo "${GODOT_TEMPLATES_SHA512}  templates.tpz" | sha512sum -c -
           unzip -q godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
           mkdir -p "$HOME/.local/share/godot/export_templates"
@@ -55,7 +67,7 @@ jobs:
           ls -l dist
 
       - name: Create Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: dist/*.zip
           generate_release_notes: true
