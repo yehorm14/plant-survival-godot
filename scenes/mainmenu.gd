@@ -1,6 +1,8 @@
 extends Control
 
-@onready var buttons = $Play
+# The art and buttons sit in a 4:3 frame so the title keeps its proportions
+# and the buttons stay clear of it on portrait screens (issue #22).
+@onready var buttons = $Frame/Art/Play
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:

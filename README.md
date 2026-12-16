@@ -86,6 +86,8 @@ Each test exits with status 1 if a check fails. On a fresh clone run `godot --he
 
 `tests/plant_descriptions_test.gd` checks that each plant's tooltip numbers match its script, and covers healing, gust blocking by defenders and the sakura harvest bonus.
 
+`tests/menu_layout_test.gd` checks that the main menu keeps its art at 4:3 and that the buttons stay clear of the title at 390x844, rotated, and 1280x800.
+
 ## Team and my role
 
 Built at the GUTS hackathon (October 2025). Original team repository: [Aunarky/hackathon-2025](https://github.com/Aunarky/hackathon-2025).
