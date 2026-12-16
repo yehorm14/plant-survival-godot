@@ -29,6 +29,7 @@ signal game_over(won: bool)
 @export var event_no = 0
 
 var _game_started = false
+var _round_over = false
 var _time_left = 0.0
 var _seed_accum = 0.0
 var _event_accum = 0.0
@@ -54,6 +55,9 @@ const CRATER_MAPPINGS = {
 }
 
 func _ready() -> void:
+	# End the round the moment the last plant leaves the tree, before any
+	# placement can run on the next frame (issue #23).
+	plants.child_exiting_tree.connect(_on_plant_exiting)
 	_rng.randomize()
 	_time_left = float(game_duration_seconds)
 	_seed_accum = 0.0
@@ -62,6 +66,8 @@ func _ready() -> void:
 		_update_score_stuff()
 
 func _process(delta):
+	if _round_over:
+		return
 	if !_game_started:
 		if plants.get_child_count() > 0:
 			_game_started = true
@@ -83,14 +89,40 @@ func _process(delta):
 		if _event_accum >= event_interval:
 			_event_accum -= event_interval
 			await _fire_random_event()
+			if _round_over:
+				return
 
-		if plants.get_child_count() <= 0:
-			_time_left = 0
+		if not _has_any_plant_alive():
+			_end_round(false)
 	else:
-		set_process(false)
-		var won = _has_any_plant_alive()
-		_show_end_text(won)
-		game_over.emit(won)
+		_end_round(_has_any_plant_alive())
+
+# Applies the end of the round exactly once. GameState stops placement as soon
+# as game_over is emitted, so nothing placed afterwards can change the result.
+func _end_round(won: bool) -> void:
+	if _round_over:
+		return
+	_round_over = true
+	set_process(false)
+	_show_end_text(won)
+	game_over.emit(won)
+
+func _on_plant_exiting(_node: Node) -> void:
+	if not _game_started or _round_over:
+		return
+	# Judge after the removal finishes, still before the next frame's input and
+	# placement. Deferring also skips scene teardown (closing the window or
+	# changing scene): GameLoop is freed with the scene, so the call is dropped
+	# and no false loss is reported.
+	_check_last_plant.call_deferred()
+
+func _check_last_plant() -> void:
+	if _round_over or not _game_started:
+		return
+	# The last plant is gone: that is a loss, even if a seed could still be
+	# placed before the next process tick.
+	if not _has_any_plant_alive():
+		_end_round(false)
 
 func _give_random_seed():
 	var drops = 1
