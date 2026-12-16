@@ -4,6 +4,8 @@ A 2D strategy game built in Godot 4.5: plant crops and defenders, then keep at l
 
 **[Play in browser](https://yehorm14.github.io/plant-survival-godot/)** (Web build, deployed from `main` by GitHub Actions).
 
+![15 seconds of play: planting crops and defenders, then a tornado crosses the map](docs/images/gameplay.gif)
+
 ![Gameplay with a plant info panel during a tornado event](docs/images/gameplay.png)
 
 ## Why it is useful
