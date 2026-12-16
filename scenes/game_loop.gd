@@ -107,15 +107,22 @@ func _end_round(won: bool) -> void:
 	_show_end_text(won)
 	game_over.emit(won)
 
-func _on_plant_exiting(node: Node) -> void:
+func _on_plant_exiting(_node: Node) -> void:
 	if not _game_started or _round_over:
 		return
-	for c in plants.get_children():
-		if c != node and c is Plant:
-			return
-	# The last plant is leaving: that is a loss, even if a seed could still be
+	# Judge after the removal finishes, still before the next frame's input and
+	# placement. Deferring also skips scene teardown (closing the window or
+	# changing scene): GameLoop is freed with the scene, so the call is dropped
+	# and no false loss is reported.
+	_check_last_plant.call_deferred()
+
+func _check_last_plant() -> void:
+	if _round_over or not _game_started:
+		return
+	# The last plant is gone: that is a loss, even if a seed could still be
 	# placed before the next process tick.
-	_end_round(false)
+	if not _has_any_plant_alive():
+		_end_round(false)
 
 func _give_random_seed():
 	var drops = 1

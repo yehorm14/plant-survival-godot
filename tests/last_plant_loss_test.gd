@@ -75,8 +75,10 @@ func _run() -> void:
 	_mouse_button(pos, true)
 	for p in plants.get_children():
 		p.free()
-
-	_check(_game_over_calls == [false], "round ended as a loss immediately (got %s)" % [_game_over_calls])
+	# The loss is judged at the end of this frame, before the next frame's
+	# placement runs.
+	await process_frame
+	_check(_game_over_calls == [false], "round ended as a loss before the next tick (got %s)" % [_game_over_calls])
 
 	# Let the held placement and the old win check have their chances.
 	for i in 30:
@@ -89,9 +91,31 @@ func _run() -> void:
 	_check(_game_over_calls == [false], "game_over fired exactly once, as a loss (got %s)" % [_game_over_calls])
 	_check(_scene.get_node("HUD/YouScored").text.begins_with("YOU LOST"), "end screen says YOU LOST")
 
-	_scene.queue_free()
-	await process_frame
+	await _check_teardown_is_not_a_loss()
+
 	quit(1 if _failures > 0 else 0)
+
+
+# Leaving the scene mid-round (window close or scene change) frees every plant.
+# That must not report a loss.
+func _check_teardown_is_not_a_loss() -> void:
+	change_scene_to_file(GAME_SCENE)
+	await process_frame
+	await process_frame
+	var scene := current_scene
+	var loop: Node = scene.get_node("GameLoop")
+	var calls: Array = []
+	loop.game_over.connect(func(won): calls.append(won))
+	_gs = scene.get_node("GameState")
+	var tile: Vector2i = _placeable_tiles(1)[0]
+	await _place(tile)
+	for i in 3:
+		await process_frame
+	_check(loop._game_started and scene.get_node("Plants").get_child_count() == 1, "second round started")
+	change_scene_to_file("res://scenes/mainmenu.tscn")
+	for i in 5:
+		await process_frame
+	_check(calls.is_empty(), "leaving the scene mid-round emits no game_over (got %s)" % [calls])
 
 
 func _place(tile: Vector2i) -> void:
