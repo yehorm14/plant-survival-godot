@@ -32,9 +32,14 @@ func _process(delta: float) -> void:
 		var water_abundance = (float(nearby_water_perc) / float(water_usage))
 			
 		if water_abundance >= 1.0:
+			# Only a real step into the final stage counts as maturing. Once mature
+			# the growth timer stays at zero, so without this check the signal
+			# fired every frame (issue #16). If drought later shrinks the plant
+			# (see Plant._process) and it grows back, that is a new maturity event.
+			var was_mature := frame >= plant_stages - 1
 			frame = min(frame + 1, plant_stages - 1)
 			if frame < plant_stages - 1:
 				_time_until_next_growth = grow_duration
 				_active_grow_time = 0.0
-			else:
+			elif not was_mature:
 				plant_finished_growing.emit(frame)
