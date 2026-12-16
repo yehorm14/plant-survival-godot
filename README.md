@@ -16,7 +16,7 @@ A 2D strategy game built in Godot 4.5: plant crops and defenders, then keep at l
 - Five random events: volcano, flooding, tornado, meteorite, storm. They get more frequent over time.
 - A harvest every 5 seconds gives a random seed and score. Each fully grown bamboo adds one extra bamboo seed per harvest (it does not add score).
 - Plants heal slowly while they have at least 100% water nearby: about 0.3 hp per drink tick (every 10 seconds) per 100% of water, up to their starting health. All plants heal the same way.
-- Defenders have high health and sit in the path of wind gusts: a gust spends its damage on the first plant it hits, so plants behind a defender are spared. Each sakura also adds 10 score to every harvest.
+- Any plant hit by a wind gust absorbs its damage, up to its own health, and only the rest carries on. So high-health defenders (white pine, tropical tree, cactus) shield the plants behind them from gusts. Tornadoes themselves are not blocked. Each sakura also adds 10 score to every harvest.
 - Hover over a plant or seed to see its stats and water level.
 - Placement hint shows the water level of a tile before you plant.
 

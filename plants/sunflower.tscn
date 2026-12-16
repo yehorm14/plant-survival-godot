@@ -38,4 +38,4 @@ animations = [{
 sprite_frames = SubResource("SpriteFrames_4ipjm")
 script = ExtResource("3_8fgmt")
 item_description = "Health = 15, Water Usage = 120, Growth Duration = 6s, Harvest (points) = 1
-A medium strength crop with a short growth time and really high water intake. Low harvest return."
+A very weak crop with a short growth time and really high water intake. Very low harvest return."
