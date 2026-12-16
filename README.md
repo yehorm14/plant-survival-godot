@@ -59,6 +59,12 @@ cd build/web && python3 -m http.server 8000
 
 One-time setup, needs repository admin: **Settings > Pages > Build and deployment > Source: GitHub Actions**. Without it the deploy job fails with `Failed to create deployment (status: 404)` even though the build passes. Once the first deploy succeeds, the game is served at the URL shown on the deploy job and on the repository's Pages settings page (expected: `https://yehorm14.github.io/plant-survival-godot/`).
 
+## CI security
+
+- Workflows default to a read-only `GITHUB_TOKEN` (`permissions: contents: read`). Only the Pages deploy job gets `pages: write` and `id-token: write`, and only the release job gets `contents: write`.
+- Every action is pinned to a full commit SHA, with the version in a comment. `.github/dependabot.yml` opens a weekly PR to update them.
+- The Godot editor and export templates are checked against the SHA-512 sums from the Godot release before use. Update `GODOT_*_SHA512` together with `GODOT_VERSION`.
+
 ## Tests
 
 CI imports the project, builds the Web export and runs the headless gameplay tests in `tests/`. `tests/smoke_test.gd` plays the real game scene with a 3-second timer and a fixed RNG seed: placing the first seed starts the run, harvests add seeds, and `game_over` fires exactly once for a win and for a loss. It needs no window and no network. Locally, with Godot 4.5 on your `PATH`:
