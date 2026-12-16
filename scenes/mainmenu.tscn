@@ -13,24 +13,51 @@ grow_vertical = 2
 focus_behavior_recursive = 1
 script = ExtResource("1_natt5")
 
-[node name="Backdrop" type="TextureRect" parent="."]
+[node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+color = Color(0.18039216, 0.49803922, 0.15294118, 1)
+
+[node name="Frame" type="AspectRatioContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+ratio = 1.3333334
+
+[node name="Art" type="Control" parent="Frame"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Backdrop" type="TextureRect" parent="Frame/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("1_5mbse")
+expand_mode = 1
 
-[node name="Play" type="Control" parent="."]
+[node name="Play" type="Control" parent="Frame/Art"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="tutorial" type="Button" parent="Play"]
+[node name="tutorial" type="Button" parent="Frame/Art/Play"]
 layout_mode = 0
 offset_left = 38.0
 offset_top = 190.0
@@ -38,7 +65,7 @@ offset_right = 143.0
 offset_bottom = 221.0
 text = "how to play?"
 
-[node name="grass_map" type="Button" parent="Play"]
+[node name="grass_map" type="Button" parent="Frame/Art/Play"]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 151.0
