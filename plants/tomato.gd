@@ -6,7 +6,6 @@ func on_plant_ready():
 	grow_duration = 6 
 	health = 30
 	harvest = 3
-	regen = 3
 	water_usage = 70# Replace with function body.
 	plant_stages = 3
 	water_range = 2
