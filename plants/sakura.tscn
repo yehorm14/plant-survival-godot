@@ -23,5 +23,5 @@ animations = [{
 [node name="Sakura" instance=ExtResource("1_soqi5")]
 sprite_frames = SubResource("SpriteFrames_ur5q1")
 script = ExtResource("3_mrvl6")
-item_description = "Health = 100, Water Usage = 150 
-Special ability: increases probability of high harvest"
+item_description = "Health = 100, Water Usage = 150
+Special ability: +10 score on every harvest."

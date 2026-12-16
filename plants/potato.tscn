@@ -38,5 +38,5 @@ animations = [{
 sprite_frames = SubResource("SpriteFrames_cju6u")
 script = ExtResource("3_qj8ys")
 health = 25
-item_description = "Health = 50, Water Usage = 70, Growth Duration = 10s, Regeneration= 5hp, Harvest (points) = 1
+item_description = "Health = 50, Water Usage = 70, Growth Duration = 10s, Harvest (points) = 1
 A weak crop with a long growth time and a fairly average water intake. Very low harvest return "

@@ -3,7 +3,6 @@ class_name ProducerPlant
 
 signal plant_finished_growing(frame_ended: int)
 
-var regen:int = 0
 var harvest:int = 0
 @export var grow_duration:int = 15
 

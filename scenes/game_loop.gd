@@ -36,6 +36,8 @@ var _event_accum = 0.0
 var _rng := RandomNumberGenerator.new()
 var score = 0
 
+# Each sakura adds this much score to every harvest.
+const SAKURA_SCORE_PER_HARVEST := 10
 const FLOOD_RULES = preload("res://scripts/flood_rules.gd")
 const WATER_TILE := Vector2i(1, 0)
 
@@ -134,7 +136,7 @@ func _give_random_seed():
 	# item_description), not score.
 	_increment_inventory_slot(_bamboo_inventory_index(), _extra_bamboo_from_producers())
 
-	var harvest_score = _harvest_multiplier() + (10 * _sakura_trees_count())
+	var harvest_score = _harvest_multiplier() + (SAKURA_SCORE_PER_HARVEST * _sakura_trees_count())
 	score += harvest_score
 
 func _pick_weighted_index():
@@ -430,7 +432,7 @@ func _update_score_stuff():
 	if bamboo_bonus > 0: 
 		lines.append("+(%d) BAMBOO SEED%s PER HARVEST" % [bamboo_bonus, "" if bamboo_bonus == 1 else "S"])
 	if sakura_trees > 0: 
-		lines.append("+(%d) SAKURA HARVEST MULTIPLIER" % sakura_trees)
+		lines.append("+(%d) SCORE PER HARVEST FROM SAKURA" % (SAKURA_SCORE_PER_HARVEST * sakura_trees))
 
 	score_and_timer2.text = "\n".join(lines)
 
